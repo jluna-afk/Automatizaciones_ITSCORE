@@ -12,7 +12,7 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click_with_scroll,
     Checkbox_Xpath,
-    validar_mensaje_snackbar_async_crear
+    validar_mensaje_snackbar_async,
 )
 
 class TestGrupoAfinidad(unittest.TestCase):
@@ -49,11 +49,11 @@ class TestGrupoAfinidad(unittest.TestCase):
         Checkbox_Xpath(driver, (By.XPATH, "//p[normalize-space()='Beneficiario']/preceding-sibling::span[@class='checkmark']"))
         print("🔵 CLICK EN EL CHECKBOX")
 
-        validar_mensaje_snackbar_async_crear(
+        validar_mensaje_snackbar_async(
             driver, 
             xpath_boton="//button[normalize-space()='Crear']", 
             mensaje_exito="El grupo de afinidad fue creado correctamente."
-        )
+        , accion="CREAR")
 
     def tearDown(self):
         test_fallo = False

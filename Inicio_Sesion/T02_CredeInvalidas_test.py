@@ -10,7 +10,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from Pages.base_page import (
     find_and_send_keys,
-    validar_mensaje_snackbar_async_crear
+    validar_mensaje_snackbar_async,
 )
 
 class TestLoginInvalido(unittest.TestCase):
@@ -27,7 +27,7 @@ class TestLoginInvalido(unittest.TestCase):
         find_and_send_keys(driver, (By.XPATH, "//input[@placeholder='Clave']"), "123456")
         print("🔵 INGRESO CLAVE")
     
-        validar_mensaje_snackbar_async_crear(driver, "//button[normalize-space()='Ingresar']", "Credenciales incorrectas.")
+        validar_mensaje_snackbar_async(driver, "//button[normalize-space()='Ingresar']", "Credenciales incorrectas.", accion="CREAR")
 
     def tearDown(self):
         test_fallo = False

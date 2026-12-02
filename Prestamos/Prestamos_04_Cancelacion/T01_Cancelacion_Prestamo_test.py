@@ -12,8 +12,8 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
     seleccionar_opcion_ng_select,
-    copiar_y_pegar_importe_6,
-    validar_mensaje_snackbar
+    copiar_y_pegar_importe,
+    validar_mensaje_snackbar,
 )
 
 class Test_Prestamos_Cancelacion(unittest.TestCase):
@@ -67,7 +67,7 @@ class Test_Prestamos_Cancelacion(unittest.TestCase):
         find_and_click(driver, (By.XPATH, "//td[normalize-space()='08/05/2025']"))
         print("🔵 SELECCION DE OPERACION A IMPUTAR")
         
-        copiar_y_pegar_importe_6(driver)
+        copiar_y_pegar_importe(driver, id_origen="importe6")
         print("🔵 INGRESO IMPORTE")
         time.sleep(0.5)
 

@@ -13,7 +13,7 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
     seleccionar_opcion_ng_select,
-    validar_mensaje_snackbar_async_crear
+    validar_mensaje_snackbar_async,
 )
 
 class TestCrearCuentaBanco(unittest.TestCase):
@@ -59,7 +59,7 @@ class TestCrearCuentaBanco(unittest.TestCase):
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Crear']"))
         print("🔵 CLICK BOTON CREAR")
 
-        validar_mensaje_snackbar_async_crear(driver, "//button[normalize-space()='Aceptar']", "La cuenta se creó correctamente.")
+        validar_mensaje_snackbar_async(driver, "//button[normalize-space()='Aceptar']", "La cuenta se creó correctamente.", accion="CREAR")
 
     def tearDown(self):
         test_fallo = False

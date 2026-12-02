@@ -13,7 +13,7 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
     seleccionar_opcion_ng_select_js,
-    validar_mensaje_snackbar_async_crear
+    validar_mensaje_snackbar_async,
 )
 
 class TestPersonaGestion(unittest.TestCase):
@@ -133,7 +133,7 @@ class TestPersonaGestion(unittest.TestCase):
         seleccionar_opcion_ng_select_js(driver, "Monotributista")
         print("🔵 INGRESO ACTIVIDAD")
 
-        validar_mensaje_snackbar_async_crear(driver, "//button[normalize-space()='Crear']", "Persona ingresada o actualizada exitosamente")
+        validar_mensaje_snackbar_async(driver, "//button[normalize-space()='Crear']", "Persona ingresada o actualizada exitosamente", accion="CREAR")
 
     def tearDown(self):
         test_fallo = False

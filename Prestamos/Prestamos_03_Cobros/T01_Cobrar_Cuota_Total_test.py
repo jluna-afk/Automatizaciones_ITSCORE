@@ -12,9 +12,9 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
     seleccionar_opcion_ng_select,
-    copiar_y_pegar_importe_3,
+    copiar_y_pegar_importe,
     click_checkbox,
-    validar_mensaje_snackbar
+    validar_mensaje_snackbar,
 )
 
 class Test_Prestamos_Cobros(unittest.TestCase):
@@ -69,7 +69,7 @@ class Test_Prestamos_Cobros(unittest.TestCase):
         seleccionar_opcion_ng_select(driver, "PROV. INFORMATICA")
         print("🔵 SELECCION DE CUENTA ORIGEN")
 
-        copiar_y_pegar_importe_3(driver)
+        copiar_y_pegar_importe(driver, id_origen="importe3")
         print("🔵 INGRESO IMPORTE")
 
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Aceptar']"))

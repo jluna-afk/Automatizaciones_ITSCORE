@@ -13,8 +13,8 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
     seleccionar_opcion_ng_select_js,
-    copiar_y_pegar_importe_3,
-    validar_mensaje_snackbar
+    copiar_y_pegar_importe,
+    validar_mensaje_snackbar,
 )
 
 class Test_PlazoFijo_Cancelacion(unittest.TestCase):
@@ -36,10 +36,10 @@ class Test_PlazoFijo_Cancelacion(unittest.TestCase):
         find_and_click(driver, (By.LINK_TEXT, "Cancelación"))
         print("🔵 INGRESO AL MODULO DE PLAZO FIJO CANCELACION")
 
-        find_and_click(driver, (By.XPATH, "//div[@class='col-md-2']//button[@type='button']"))
+        find_and_click(driver, (By.XPATH, "//label[contains(normalize-space(), 'Número')]/following::i[contains(@class, 'fa-search')][1]"))
         print("🔵 CLICK LUPITA")
 
-        find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='documento']"), "27205799104")
+        find_and_send_keys(driver, (By.XPATH, "//input[@id='documento']"), "27205799104")
         print("🔵 INGRESO DNI")    
 
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Buscar']"))
@@ -66,7 +66,7 @@ class Test_PlazoFijo_Cancelacion(unittest.TestCase):
         seleccionar_opcion_ng_select_js(driver, "PROV. INFORMATICA") 
         print("🔵 SELECCION CUENTA DESTINO")
 
-        copiar_y_pegar_importe_3(driver)
+        copiar_y_pegar_importe(driver, id_origen="importe3")
         print("🔵 INGRESO IMPORTE")
 
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Aceptar']"))

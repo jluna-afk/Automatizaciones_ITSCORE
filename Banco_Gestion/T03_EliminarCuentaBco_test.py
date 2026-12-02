@@ -11,7 +11,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
-    validar_mensaje_snackbar_async_eliminar_click_click
+    validar_mensaje_snackbar_async,
 )
 
 class TestEliminarCuentaBanco(unittest.TestCase):
@@ -48,7 +48,7 @@ class TestEliminarCuentaBanco(unittest.TestCase):
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Eliminar']"))
         print("🔵 CLICK BOTON ELIMINAR")
         
-        validar_mensaje_snackbar_async_eliminar_click_click(driver, "//button[@class='col-5 btn-danger-its']", "Eliminado correctamente")
+        validar_mensaje_snackbar_async(driver, "//button[@class='col-5 btn-danger-its']", "Eliminado correctamente", accion="ELIMINAR")
 
     def tearDown(self):
         test_fallo = False

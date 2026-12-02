@@ -15,7 +15,7 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click_with_scroll,
     Checkbox_Xpath,
-    validar_mensaje_snackbar_async_guardar_boton
+    validar_mensaje_snackbar_async,
 )
 
 class TestGrupoAfinidad(unittest.TestCase):
@@ -64,11 +64,11 @@ class TestGrupoAfinidad(unittest.TestCase):
         Checkbox_Xpath(driver, (By.XPATH, "//tr[contains(@class, 'details-row')]//label[p[normalize-space()='Beneficiario']]"))
         print("🔵 CLICK EN LOS CHECKBOX")
 
-        validar_mensaje_snackbar_async_guardar_boton(
+        validar_mensaje_snackbar_async(
             driver, 
             xpath_boton="//button[normalize-space()='Guardar']", 
             mensaje_exito="Es obligatorio que el grupo tenga al menos un tipo de clasificacion de persona en el sistema."
-        )
+        , accion="GUARDAR")
 
     def tearDown(self):
         test_fallo = False

@@ -12,7 +12,7 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
     seleccionar_opcion_ng_select,
-    validar_mensaje_snackbar_async_crear
+    validar_mensaje_snackbar_async,
 )
 
 class TestCrearCuentaDuplicada(unittest.TestCase):
@@ -57,7 +57,7 @@ class TestCrearCuentaDuplicada(unittest.TestCase):
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Crear']"))
         print("🔵 CLICK BOTON CREAR")
 
-        validar_mensaje_snackbar_async_crear(driver, "//button[normalize-space()='Aceptar']", "El CBU/CVU ya se encuentra registrado en el sistema.")
+        validar_mensaje_snackbar_async(driver, "//button[normalize-space()='Aceptar']", "El CBU/CVU ya se encuentra registrado en el sistema.", accion="CREAR")
 
     def tearDown(self):
         test_fallo = False

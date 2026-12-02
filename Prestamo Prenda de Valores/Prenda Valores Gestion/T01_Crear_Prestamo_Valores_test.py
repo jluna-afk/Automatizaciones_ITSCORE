@@ -1,6 +1,7 @@
 import os
 import sys
 import time
+import random
 import unittest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -14,8 +15,8 @@ from Pages.base_page import (
     find_and_click,
     validar_mensaje_snackbar,
     seleccionar_opcion_ng_select_js,
-    copiar_y_pegar_importe_3,
-    ContadorSecuencial
+    copiar_y_pegar_importe,
+    ContadorSecuencial,
 )
 
 class Test_PrendaValores_Gestion(unittest.TestCase):
@@ -43,7 +44,7 @@ class Test_PrendaValores_Gestion(unittest.TestCase):
         find_and_click(driver, (By.LINK_TEXT, "Gestión"))
         print("🔵 INGRESO AL MODULO DE PRENDA VALORES GESTION")
 
-        find_and_click(driver, (By.XPATH, "//i[@class='fas fa-search']"))
+        find_and_click(driver, (By.XPATH, "//label[contains(normalize-space(), 'Línea')]/following::i[contains(@class, 'fa-search')][1]"))
         print("🔵 CLICK LUPITA LINEA")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@id='descripcion']"), "Prestamo basico")
@@ -72,10 +73,10 @@ class Test_PrendaValores_Gestion(unittest.TestCase):
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Ingreso de Valores']"))
         print("🔵 CLICK EN INGRESO DE VALORES")
 
-        numero_cheque_unico = self.generador_cheques.obtener_siguiente()
+        numero_cheque_unico = "".join(random.choices("0123456789", k=30))
         input_numero_cheque = (By.XPATH, "//input[@id='codigoCheque']")
         find_and_send_keys(driver, input_numero_cheque, numero_cheque_unico)
-        print("🔵 INGRESANDO NUMERO CHEQUE")
+        print(f"🔵 INGRESANDO NUMERO CHEQUE: {numero_cheque_unico}")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@id='cuit']"), "20416561398")
         print("🔵INGRESANDO CUIT")
@@ -86,7 +87,7 @@ class Test_PrendaValores_Gestion(unittest.TestCase):
         find_and_send_keys(driver, (By.XPATH, "//app-custom-date[@formcontrolname='fechaEmision']//input"), "19/07/2028")
         print("🔵INGRESANDO FECHA EMISION")
                 
-        find_and_send_keys(driver, (By.XPATH, "//app-custom-date[@formcontrolname='fechaVencimiento']//input"), "19/07/2028")
+        find_and_send_keys(driver, (By.XPATH, "//app-custom-date[@formcontrolname='fechaVencimiento']//input"), "01/12/2029")
         print("🔵INGRESANDO FECHA VENCIMIENTO")
         
         find_and_send_keys(driver, (By.XPATH, "//input[@id='importe']"), "1500")
@@ -127,7 +128,7 @@ class Test_PrendaValores_Gestion(unittest.TestCase):
         print("🔵 SELECCION CUENTA DESTINO")
         time.sleep(0.5)
 
-        copiar_y_pegar_importe_3(driver, wait_time=10)
+        copiar_y_pegar_importe(driver, wait_time=10, id_origen="importe3")
         print("🔵INGRESANDO IMPORTE")
 
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Aceptar']"))

@@ -1,6 +1,7 @@
 import time
 import os
 import inspect
+import random
 from datetime import datetime
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -9,8 +10,6 @@ from selenium.common.exceptions import TimeoutException, StaleElementReferenceEx
 from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.common.exceptions import ElementNotInteractableException
 
-class ElementClickError(Exception):
-    """Raised when clicking an element fails after reaching the maximum number of retries."""
 
 
 def _obtener_nombre_test():
@@ -88,22 +87,6 @@ def find_and_click(driver, by_locator, wait_time=20):
                 raise TimeoutException(f"No se pudo hacer clic en {by_locator} tras {wait_time}s")
             time.sleep(0.3)
 
-
-def find_and_click_with_retries(driver, by_locator, wait_time=20, retries=3):
-    """Variante con reintentos: Maneja excepciones de StaleElementReferenceException volviendo a intentar el clic."""
-    attempts = 0
-    while attempts < retries:
-        try:
-            element = WebDriverWait(driver, wait_time).until(
-                EC.element_to_be_clickable(by_locator)
-            )
-            element.click()
-            return element
-        except StaleElementReferenceException:
-            print(f"Advertencia: StaleElementReferenceException. Reintentando clic... Intento {attempts + 1}")
-            attempts += 1
-            time.sleep(0.5)
-    raise ElementClickError(f"No se pudo hacer clic en el elemento {by_locator} después de {retries} intentos.")
 
 
 def find_and_click_with_scroll(driver, by_locator, wait_time=20):
@@ -275,65 +258,36 @@ def seleccionar_opcion_ng_select_js(driver, texto_opcion, wait_time=15):
 # ==============================================================================
 
 
-def copiar_y_pegar_importe_6(driver, wait_time=10):
+def copiar_y_pegar_importe(driver, wait_time=10, *, id_origen="importe3", limpiar_formato=True):
+    """Lee el importe desde '#<id_origen>' y lo inyecta en el último campo de cobro activo."""
     time.sleep(0.5)
-    
+
     campo_total = WebDriverWait(driver, wait_time).until(
-        EC.presence_of_element_located((By.XPATH, "//input[@id='importe6']"))
+        EC.presence_of_element_located((By.XPATH, f"//input[@id='{id_origen}']"))
     )
-    valor_copiado = campo_total.get_attribute("value")
-    valor_limpio = valor_copiado.replace("$", "").replace(".", "").strip()
-    
+    valor_copiado = campo_total.get_attribute("value") or ""
+    if limpiar_formato:
+        valor_copiado = valor_copiado.replace("$", "").replace(".", "").strip()
+
     for _ in range(3):
         try:
             campo_cobro = WebDriverWait(driver, wait_time).until(
                 EC.presence_of_element_located((By.XPATH, "(//input[@formcontrolname='importe'])[last()]"))
             )
-            
             driver.execute_script(
                 "arguments[0].value = arguments[1]; "
                 "arguments[0].dispatchEvent(new Event('input')); "
-                "arguments[0].dispatchEvent(new Event('change'));", 
-                campo_cobro, valor_limpio
+                "arguments[0].dispatchEvent(new Event('change'));",
+                campo_cobro,
+                valor_copiado,
             )
             return campo_cobro
         except StaleElementReferenceException:
             time.sleep(0.5)
-            
-    raise StaleElementReferenceException("El campo de cobro cambio en el DOM repetidamente y no se pudo completar la accion.")
 
-def copiar_y_pegar_importe_3(driver, wait_time=10):
-    campo_total = WebDriverWait(driver, wait_time).until(
-        EC.presence_of_element_located((By.XPATH, "//input[@id='importe3']"))
+    raise StaleElementReferenceException(
+        "El campo de cobro cambió en el DOM repetidamente y no se pudo completar la acción."
     )
-    valor_copiado = campo_total.get_attribute("value") 
-    
-    valor_copiado = valor_copiado.replace("$", "").replace(".", "").strip()
-    
-    campo_cobro = WebDriverWait(driver, wait_time).until(
-        EC.presence_of_element_located((By.XPATH, "(//input[@formcontrolname='importe'])[last()]"))
-    )
-    
-    driver.execute_script(
-        "arguments[0].value = arguments[1]; "
-        "arguments[0].dispatchEvent(new Event('input')); "
-        "arguments[0].dispatchEvent(new Event('change'));", 
-        campo_cobro, valor_copiado
-    )
-    return campo_cobro
-
-
-def copiar_y_pegar_importe_2(driver, wait_time=10):
-    """Lee el importe total desde el campo '#importe2' e inyecta el valor en el último campo de cobro activo por JS."""
-    campo_total = WebDriverWait(driver, wait_time).until(
-        EC.presence_of_element_located((By.XPATH, "//input[@id='importe2']"))
-    )
-    valor_copiado = campo_total.get_attribute("value") 
-    campo_cobro = WebDriverWait(driver, wait_time).until(
-        EC.presence_of_element_located((By.XPATH, "(//input[@formcontrolname='importe'])[last()]"))
-    )
-    driver.execute_script("arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('input'));", campo_cobro, valor_copiado)
-    return campo_cobro
 
 
 # ==============================================================================
@@ -392,169 +346,33 @@ def validar_mensaje_snackbar(driver, mensaje_exito, timeout=10):
             raise AssertionError("No se detectó ningún mensaje Snackbar (Timeout)")
 
 
-def validar_mensaje_snackbar_async_crear(driver, xpath_boton, mensaje_exito, timeout=5):
-    """Snackbar Asíncrono de Creación: Utiliza un MutationObserver nativo de JS capturando el evento al pulsar el botón CREAR."""
-    script = f"""
+def validar_mensaje_snackbar_async(driver, xpath_boton, mensaje_exito, timeout=5, accion="BOTON"):
+    """Snackbar Asíncrono: Captura con MutationObserver el mensaje que aparece tras pulsar xpath_boton."""
+    script = """
+    var xpathBoton = arguments[0];
+    var timeoutMs = arguments[1];
     var callback = arguments[arguments.length - 1];
-    var boton = document.evaluate("{xpath_boton}", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-    
-    var observer = new MutationObserver(function(mutations, obs) {{
+    var boton = document.evaluate(
+        xpathBoton, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null
+    ).singleNodeValue;
+
+    var observer = new MutationObserver(function(mutations, obs) {
         var regions = document.querySelectorAll("div[id^='mat-snack-bar-container-live']");
-        regions.forEach(function(region) {{
+        regions.forEach(function(region) {
             var text = region.innerText.trim();
-            if (text.length > 0) {{
+            if (text.length > 0) {
                 obs.disconnect();
                 callback(text);
-            }}
-        }});
-    }});
+            }
+        });
+    });
 
-    observer.observe(document.body, {{ childList: true, subtree: true }});
-    if (boton) {{ boton.click(); }}
-    setTimeout(function() {{ observer.disconnect(); callback(null); }}, {timeout * 1000});
+    observer.observe(document.body, { childList: true, subtree: true });
+    if (boton) { boton.click(); }
+    setTimeout(function() { observer.disconnect(); callback(null); }, timeoutMs);
     """
-    print("🔵 CLICK SEGUNDO BOTON CREAR")
-    texto_capturado = driver.execute_async_script(script)
-    if texto_capturado:
-        if mensaje_exito.lower() in texto_capturado.lower() or "éxito" in texto_capturado.lower():
-            print(f"✅ EXITO: {texto_capturado}")
-        else:
-            print(f"❌ ERROR DETECTADO EN PANTALLA: {texto_capturado}")
-            raise AssertionError(f"Fallo en la prueba: Se detectó un error en pantalla: {texto_capturado}")
-    else:
-        driver.save_screenshot("fallo_captura_mensaje.png")
-        print("❌ No se capturó ningún mensaje. Se guardó captura: fallo_captura_mensaje.png")
-        raise AssertionError("Fallo en la prueba: No se detectó ningún mensaje de confirmación o error (Timeout)")
-
-
-def validar_mensaje_snackbar_async_eliminar(driver, xpath_boton, mensaje_exito, timeout=5):
-    """Snackbar Asíncrono de Eliminación (Simple Log): Observer de JS que escribe log simple de un clic al eliminar."""
-    script = f"""
-    var callback = arguments[arguments.length - 1];
-    var boton = document.evaluate("{xpath_boton}", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-    
-    var observer = new MutationObserver(function(mutations, obs) {{
-        var regions = document.querySelectorAll("div[id^='mat-snack-bar-container-live']");
-        regions.forEach(function(region) {{
-            var text = region.innerText.trim();
-            if (text.length > 0) {{
-                obs.disconnect();
-                callback(text);
-            }}
-        }});
-    }});
-
-    observer.observe(document.body, {{ childList: true, subtree: true }});
-    if (boton) {{ boton.click(); }}
-    setTimeout(function() {{ observer.disconnect(); callback(null); }}, {timeout * 1000});
-    """
-    print("🔵 CLICK SEGUNDO BOTON ELIMINAR")
-    texto_capturado = driver.execute_async_script(script)
-    if texto_capturado:
-        if mensaje_exito.lower() in texto_capturado.lower() or "éxito" in texto_capturado.lower():
-            print(f"✅ EXITO: {texto_capturado}")
-        else:
-            print(f"❌ ERROR DETECTADO EN PANTALLA: {texto_capturado}")
-            raise AssertionError(f"Fallo en la prueba: Se detectó un error en pantalla: {texto_capturado}")
-    else:
-        driver.save_screenshot("fallo_captura_mensaje.png")
-        print("❌ No se capturó ningún mensaje. Se guardó captura: fallo_captura_mensaje.png")
-        raise AssertionError("Fallo en la prueba: No se detectó ningún mensaje de confirmación o error (Timeout)")
-
-
-def validar_mensaje_snackbar_async_eliminar_click_click(driver, xpath_boton, mensaje_exito, timeout=5):
-    """Snackbar Asíncrono de Eliminación (Doble Log): Observer de JS idéntico con registro en consola de doble clic secuencial."""
-    script = f"""
-    var callback = arguments[arguments.length - 1];
-    var boton = document.evaluate("{xpath_boton}", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-    
-    var observer = new MutationObserver(function(mutations, obs) {{
-        var regions = document.querySelectorAll("div[id^='mat-snack-bar-container-live']");
-        regions.forEach(function(region) {{
-            var text = region.innerText.trim();
-            if (text.length > 0) {{
-                obs.disconnect();
-                callback(text);
-            }}
-        }});
-    }});
-
-    observer.observe(document.body, {{ childList: true, subtree: true }});
-    if (boton) {{ boton.click(); }}
-    setTimeout(function() {{ observer.disconnect(); callback(null); }}, {timeout * 1000});
-    """
-    print("🔵 CLICK CLICK SEGUNDO BOTON ELIMINAR")
-    texto_capturado = driver.execute_async_script(script)
-    if texto_capturado:
-        if mensaje_exito.lower() in texto_capturado.lower() or "éxito" in texto_capturado.lower():
-            print(f"✅ EXITO: {texto_capturado}")
-        else:
-            print(f"❌ ERROR DETECTADO EN PANTALLA: {texto_capturado}")
-            raise AssertionError(f"Fallo en la prueba: Se detectó un error en pantalla: {texto_capturado}")
-    else:
-        driver.save_screenshot("fallo_captura_mensaje.png")
-        print("❌ No se capturó ningún mensaje. Se guardó captura: fallo_captura_mensaje.png")
-        raise AssertionError("Fallo en la prueba: No se detectó ningún mensaje de confirmación o error (Timeout)")
-
-
-def validar_mensaje_snackbar_async_guardar(driver, xpath_boton, mensaje_exito, timeout=5):
-    """Snackbar Asíncrono de Guardado (Log Corto): Observer de JS que registra un log corto al presionar el botón de guardado."""
-    script = f"""
-    var callback = arguments[arguments.length - 1];
-    var boton = document.evaluate("{xpath_boton}", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-    
-    var observer = new MutationObserver(function(mutations, obs) {{
-        var regions = document.querySelectorAll("div[id^='mat-snack-bar-container-live']");
-        regions.forEach(function(region) {{
-            var text = region.innerText.trim();
-            if (text.length > 0) {{
-                obs.disconnect();
-                callback(text);
-            }}
-        }});
-    }});
-
-    observer.observe(document.body, {{ childList: true, subtree: true }});
-    if (boton) {{ boton.click(); }}
-    setTimeout(function() {{ observer.disconnect(); callback(null); }}, {timeout * 1000});
-    """
-    print("🔵 CLICK GUARDAR")
-    texto_capturado = driver.execute_async_script(script)
-    if texto_capturado:
-        if mensaje_exito.lower() in texto_capturado.lower() or "éxito" in texto_capturado.lower():
-            print(f"✅ EXITO: {texto_capturado}")
-        else:
-            print(f"❌ ERROR DETECTADO EN PANTALLA: {texto_capturado}")
-            raise AssertionError(f"Fallo en la prueba: Se detectó un error en pantalla: {texto_capturado}")
-    else:
-        driver.save_screenshot("fallo_captura_mensaje.png")
-        print("❌ No se capturó ningún mensaje. Se guardó captura: fallo_captura_mensaje.png")
-        raise AssertionError("Fallo en la prueba: No se detectó ningún mensaje de confirmación o error (Timeout)")
-
-
-def validar_mensaje_snackbar_async_guardar_boton(driver, xpath_boton, mensaje_exito, timeout=5):
-    """Snackbar Asíncrono de Guardado (Log Extendido): Observer de JS idéntico que registra un log extendido indicando el elemento exacto del botón."""
-    script = f"""
-    var callback = arguments[arguments.length - 1];
-    var boton = document.evaluate("{xpath_boton}", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-    
-    var observer = new MutationObserver(function(mutations, obs) {{
-        var regions = document.querySelectorAll("div[id^='mat-snack-bar-container-live']");
-        regions.forEach(function(region) {{
-            var text = region.innerText.trim();
-            if (text.length > 0) {{
-                obs.disconnect();
-                callback(text);
-            }}
-        }});
-    }});
-
-    observer.observe(document.body, {{ childList: true, subtree: true }});
-    if (boton) {{ boton.click(); }}
-    setTimeout(function() {{ observer.disconnect(); callback(null); }}, {timeout * 1000});
-    """
-    print("🔵 CLICK BOTON GUARDAR")
-    texto_capturado = driver.execute_async_script(script)
+    print(f"🔵 CLICK {accion}")
+    texto_capturado = driver.execute_async_script(script, xpath_boton, timeout * 1000)
     if texto_capturado:
         if mensaje_exito.lower() in texto_capturado.lower() or "éxito" in texto_capturado.lower():
             print(f"✅ EXITO: {texto_capturado}")
@@ -643,3 +461,8 @@ class ContadorSecuencial:
             f.write(str(proximo_numero))
             
         return str(numero_actual)
+
+def generar_codigo_cheque(longitud=30, prefijo=""):
+    """Genera un código numérico aleatorio de 'longitud' dígitos respetando un prefijo opcional."""
+    restantes = longitud - len(prefijo)
+    return prefijo + "".join(random.choices("0123456789", k=restantes))

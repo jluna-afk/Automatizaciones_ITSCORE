@@ -14,7 +14,7 @@ from Pages.base_page import (
     find_and_click,
     seleccionar_opcion_ng_select_js,
     validar_mensaje,
-    validar_mensaje_snackbar_async_guardar
+    validar_mensaje_snackbar_async,
 )
 
 class TestCrearRelacionBeneficiario(unittest.TestCase):
@@ -54,7 +54,7 @@ class TestCrearRelacionBeneficiario(unittest.TestCase):
         print("🔵 SELECCION GRUPO AFINIDAD")
 
         time.sleep(1)
-        validar_mensaje_snackbar_async_guardar(driver, "//div[@class='mb-3 form-actions']//button[@type='button'][normalize-space()='Guardar']", "Relación de beneficiario modificada con éxito")
+        validar_mensaje_snackbar_async(driver, "//div[@class='mb-3 form-actions']//button[@type='button'][normalize-space()='Guardar']", "Relación de beneficiario modificada con éxito", accion="GUARDAR")
             
     def tearDown(self):
         test_fallo = False

@@ -17,7 +17,7 @@ from Pages.base_page import (
     find_and_click_via_js,
     seleccionar_opcion_ng_select_js,
     validar_mensaje,
-    validar_mensaje_snackbar_async_guardar
+    validar_mensaje_snackbar_async,
 )
 
 class TestCrearRelacionEntidadCobro(unittest.TestCase):
@@ -95,7 +95,7 @@ class TestCrearRelacionEntidadCobro(unittest.TestCase):
         time.sleep(0.5)
 
 
-        validar_mensaje_snackbar_async_guardar(driver, "//button[normalize-space()='Guardar']","Línea actualizada correctamente")
+        validar_mensaje_snackbar_async(driver, "//button[normalize-space()='Guardar']","Línea actualizada correctamente", accion="GUARDAR")
         print("🔵 GUARDO LA RELACION")
 
         find_and_click_with_scroll(driver, (By.XPATH, "//span[normalize-space()='Personas']"))
@@ -225,7 +225,7 @@ class TestCrearRelacionEntidadCobro(unittest.TestCase):
         seleccionar_opcion_ng_select_js(driver, "ITS CORE")
         print("🔵 SELECCION GRUPO AFINIDAD")
 
-        validar_mensaje_snackbar_async_guardar(driver, "(//button[@type='button'][normalize-space()='Guardar'])[2]", "Relación modificada con éxito")
+        validar_mensaje_snackbar_async(driver, "(//button[@type='button'][normalize-space()='Guardar'])[2]", "Relación modificada con éxito", accion="GUARDAR")
 
     def tearDown(self):
         test_fallo = False

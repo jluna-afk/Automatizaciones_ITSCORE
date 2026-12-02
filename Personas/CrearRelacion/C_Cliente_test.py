@@ -13,7 +13,7 @@ from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
     seleccionar_opcion_ng_select_js,
-    validar_mensaje_snackbar_async_guardar
+    validar_mensaje_snackbar_async,
 )
 
 class TestCrearRelacionCliente(unittest.TestCase):
@@ -104,7 +104,7 @@ class TestCrearRelacionCliente(unittest.TestCase):
         find_and_click(driver, (By.XPATH, "//td[normalize-space()='RAPUZZI, FERNANDO LUIS']"))
         print("🔵 SELECCION PERSONA FAMILIAR")
         
-        validar_mensaje_snackbar_async_guardar(driver, "//div[@class='mb-3 d-flex justify-content-end form-actions buttons']//button[@type='button'][normalize-space()='Guardar']", "Relación de cliente modificada con éxito")
+        validar_mensaje_snackbar_async(driver, "//div[@class='mb-3 d-flex justify-content-end form-actions buttons']//button[@type='button'][normalize-space()='Guardar']", "Relación de cliente modificada con éxito", accion="GUARDAR")
             
     def tearDown(self):
         test_fallo = False

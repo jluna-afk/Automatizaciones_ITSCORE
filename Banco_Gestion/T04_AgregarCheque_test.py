@@ -10,9 +10,9 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from Pages.base_page import (
     find_and_send_keys,
-    find_and_click_with_retries,
-    validar_mensaje_snackbar_async_guardar_boton,
-    ContadorSecuencial
+    find_and_click,
+    validar_mensaje_snackbar_async,
+    ContadorSecuencial,
 )
 
 class TestAgregarCheque(unittest.TestCase):
@@ -32,21 +32,21 @@ class TestAgregarCheque(unittest.TestCase):
 
         find_and_send_keys(driver, (By.XPATH, "//input[@placeholder='Usuario']"), "joaquinluna")
         find_and_send_keys(driver, (By.XPATH, "//input[@placeholder='Clave']"), "joaquin")
-        find_and_click_with_retries(driver, (By.XPATH, "//button[normalize-space()='Ingresar']"))
+        find_and_click(driver, (By.XPATH, "//button[normalize-space()='Ingresar']"))
         print("🔵INGRESO A LA PLATAFORMA")
 
-        find_and_click_with_retries(driver, (By.XPATH, "//span[normalize-space()='Banco']"))
-        find_and_click_with_retries(driver, (By.XPATH, "//a[contains(@href, '#/banco/gestion')]"))
+        find_and_click(driver, (By.XPATH, "//span[normalize-space()='Banco']"))
+        find_and_click(driver, (By.XPATH, "//a[contains(@href, '#/banco/gestion')]"))
         print("🔵INGRESO A BANCO GESTION")
 
-        find_and_click_with_retries(driver, (By.XPATH, "//button[@class='btn btn-outline-primary lupa']"))          
-        find_and_click_with_retries(driver, (By.XPATH, "(//td[contains(text(),'45 - TELEPAGOS')])[1]"))
+        find_and_click(driver, (By.XPATH, "//button[@class='btn btn-outline-primary lupa']"))          
+        find_and_click(driver, (By.XPATH, "(//td[contains(text(),'45 - TELEPAGOS')])[1]"))
         print("🔵SELECCION DE CUENTA BANCARIA")
 
-        find_and_click_with_retries(driver, (By.XPATH, "(//td[@class='d-flex justify-content-end align-items-center pr-tabla'])[1]"))
+        find_and_click(driver, (By.XPATH, "(//td[@class='d-flex justify-content-end align-items-center pr-tabla'])[1]"))
         print("🔵ABRIENDO CHEQUERA")
 
-        find_and_click_with_retries(driver, (By.XPATH, "//button[normalize-space()='+ Agregar cheque']"))
+        find_and_click(driver, (By.XPATH, "//button[normalize-space()='+ Agregar cheque']"))
 
         numero_cheque_unico = self.generador_cheques.obtener_siguiente()
 
@@ -57,7 +57,7 @@ class TestAgregarCheque(unittest.TestCase):
         find_and_send_keys(driver, (By.XPATH, "//tbody/tr[last()]/td[4]//app-custom-date//input"), "31/12/2030")
         print("🔵INGRESANDO FECHA VENCIMIENTO")
 
-        validar_mensaje_snackbar_async_guardar_boton(driver, "//div[@class='d-flex justify-content-end mt-4']//button[@type='button'][normalize-space()='Guardar']", "Chequera actualizada correctamente")
+        validar_mensaje_snackbar_async(driver, "//div[@class='d-flex justify-content-end mt-4']//button[@type='button'][normalize-space()='Guardar']", "Chequera actualizada correctamente", accion="GUARDAR")
 
     def tearDown(self):
         test_fallo = False

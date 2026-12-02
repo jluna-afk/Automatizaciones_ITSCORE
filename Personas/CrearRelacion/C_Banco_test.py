@@ -14,7 +14,7 @@ from Pages.base_page import (
     find_and_click,
     seleccionar_opcion_ng_select_js,
     validar_mensaje,
-    validar_mensaje_snackbar_async_guardar
+    validar_mensaje_snackbar_async,
 )
 
 class TestCrearRelacionBanco(unittest.TestCase):
@@ -93,7 +93,7 @@ class TestCrearRelacionBanco(unittest.TestCase):
         seleccionar_opcion_ng_select_js(driver, "ITS CORE")
         print("🔵 INGRESO GRUPO AFINIDAD")
 
-        validar_mensaje_snackbar_async_guardar(driver, "//button[@class='btn-primary-its mb-3']", "Relación de banco modificada con éxito")
+        validar_mensaje_snackbar_async(driver, "//button[@class='btn-primary-its mb-3']", "Relación de banco modificada con éxito", accion="GUARDAR")
             
     def tearDown(self):
         test_fallo = False

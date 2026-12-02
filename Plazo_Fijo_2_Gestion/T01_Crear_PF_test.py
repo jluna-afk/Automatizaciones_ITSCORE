@@ -13,8 +13,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
-    copiar_y_pegar_importe_2,
-    validar_mensaje_snackbar
+    copiar_y_pegar_importe,
+    validar_mensaje_snackbar,
 )
 
 class Test_PlazoFijo_Gestion(unittest.TestCase):
@@ -36,7 +36,7 @@ class Test_PlazoFijo_Gestion(unittest.TestCase):
         find_and_click(driver, (By.LINK_TEXT, "Gestión"))
         print("🔵 INGRESO AL MODULO DE PLAZO FIJO PARAMETRIA")
 
-        find_and_click(driver, (By.XPATH, "//div[@class='col-md-6 pl-0']//i[@class='fas fa-search']"))
+        find_and_click(driver, (By.XPATH, "//label[contains(normalize-space(), 'Línea')]/following::i[contains(@class, 'fa-search')][1]"))
         print("🔵 INGRESO MODAL DE BUSQUEDA LINEAS")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@id='descripcion']"), "PLAZO FIJO TEST FINAL")
@@ -54,9 +54,6 @@ class Test_PlazoFijo_Gestion(unittest.TestCase):
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='codigo']"), "20579910")
         print("🔵 INGRESO DNI")
-
-        find_and_send_keys(driver, (By.XPATH, "//app-custom-date[@formcontrolname='fechaSolicitud']//input[@type='text']"), "10112027")
-        print("🔵 INGRESO FECHA SOLICITUD")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='importeCapital']"), "1500")
         print("🔵 INGRESO IMPORTE CAPITAL")
@@ -102,7 +99,7 @@ class Test_PlazoFijo_Gestion(unittest.TestCase):
         find_and_send_keys(driver, (By.XPATH, "//ng-select[@id='cuentaOrigen']//input[@type='text']"), "PROV. INFORMATICA" + Keys.ENTER)
         print("🔵 SELECCION CUENTA")
 
-        copiar_y_pegar_importe_2(driver)
+        copiar_y_pegar_importe(driver, id_origen="importe2", limpiar_formato=False)
         print("🔵 INGRESO IMPORTE")
 
         find_and_click(driver, (By.XPATH, "//button[@type='submit']"))
