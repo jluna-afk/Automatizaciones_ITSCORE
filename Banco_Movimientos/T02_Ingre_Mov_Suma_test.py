@@ -39,7 +39,7 @@ class TestBancoMovimientoAcreditacion(unittest.TestCase):
         print("🔵 SELECCIONO CUENTA BANCARIA")
 
         find_and_click(driver, (By.XPATH, "//ng-select[@formcontrolname='operacion']//input[@type='text']"))
-        seleccionar_opcion_ng_select(driver, "acreditaciones varias")
+        seleccionar_opcion_ng_select(driver, "acreditacion FCI")
         print("🔵 SELECCIONO OPERACION")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='importe']"), "3000.00")

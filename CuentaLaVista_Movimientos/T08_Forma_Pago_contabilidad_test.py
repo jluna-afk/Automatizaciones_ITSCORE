@@ -46,7 +46,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         print("🔵 SELECCION DE CUENTA")
 
         find_and_click_check_disabled(driver, (By.XPATH, "//ng-select[@id='operacion']//input[@type='text']"))
-        seleccionar_opcion_ng_select_js(driver, "SOLICITUD PAGO PROVEEDORES")
+        seleccionar_opcion_ng_select_js(driver, "SOLICITUD PAGO PROVEEDORES (1003)")
         print("🔵 SELECCION DE OPERACION")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='concepto']"), "test forma pago contabilidad")
@@ -67,6 +67,9 @@ class TestMovimientosCuentaVista(unittest.TestCase):
 
         find_and_click_check_disabled(driver, (By.XPATH, "//button[normalize-space()='Aceptar']"))
         print("🔵 CLICK EN ACEPTAR")
+
+        find_and_click(driver, (By.XPATH, "//button[@class='btn-secondary-its mr-3']"))
+        print("🔵 CLICK EN CANCELAR DESCARGA DEL COMPROBANTE")
 
         validar_mensaje_snackbar(driver, "Movimiento confirmado con éxito!")
 

@@ -41,7 +41,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         print("🔵 SELECCION DE CUENTA")
 
         find_and_click(driver, (By.XPATH, "//ng-select[@id='operacion']//input[@type='text']"))
-        seleccionar_opcion_ng_select_js(driver, "ACREDITACION INICIAL")
+        seleccionar_opcion_ng_select_js(driver, "ACREDITACION INICIAL (899)")
         print("🔵 SELECCION DE OPERACION")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='concepto']"), "test suma simple")

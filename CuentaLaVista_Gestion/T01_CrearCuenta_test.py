@@ -35,7 +35,7 @@ class TestCuentaVistaGestion(unittest.TestCase):
         print("🔵 INGRESO AL MODULO DE CUENTA A LA VISTA GESTION")
 
 
-        find_and_click(driver, (By.XPATH, "//div[@class='input-container']//button[@type='button']//i[@class='fas fa-search']"))
+        find_and_click(driver, (By.XPATH, "//input[@id='linea']/following-sibling::button"))
         find_and_send_keys(driver, (By.XPATH, "//input[@id='descripcion']"), "capacitaciones")
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Buscar']"))
         find_and_click(driver, (By.XPATH, "//td[normalize-space()='PROV CAPACITACIONES']"))

@@ -11,7 +11,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '.
 from Pages.base_page import (
     find_and_send_keys,
     find_and_click,
-    click_con_js,
+    find_and_click_via_js,
     seleccionar_opcion_ng_select_js,
     validar_mensaje
 )
@@ -48,10 +48,10 @@ class TestCrearRelacionUsuario(unittest.TestCase):
         find_and_send_keys(driver, (By.XPATH, "//input[@type='password']"), "1234")
         print("🔵 INGRESO CONTRASEÑA")
 
-        click_con_js(driver, (By.XPATH, "//label[normalize-space()='CASA CENTRAL ITS']/ancestor::div[contains(@class,'row')]//span[contains(@class,'checkmark')]"))
+        find_and_click_via_js(driver, (By.XPATH, "//label[normalize-space()='CASA CENTRAL ITS']/ancestor::div[contains(@class,'row')]//span[contains(@class,'checkmark')]"))
         print("🔵 CLICK CHECK SUCURSAL")
 
-        click_con_js(driver, (By.XPATH, "//label[normalize-space()='Administrador']/ancestor::div[contains(@class,'row')]//span[contains(@class,'checkmark')]"))
+        find_and_click_via_js(driver, (By.XPATH, "//label[normalize-space()='Administrador']/ancestor::div[contains(@class,'row')]//span[contains(@class,'checkmark')]"))
         print("🔵 CLICK CHECK GRUPO")
 
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Crear']"))

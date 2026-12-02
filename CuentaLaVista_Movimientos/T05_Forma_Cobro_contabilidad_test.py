@@ -46,7 +46,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         print("🔵 SELECCION DE CUENTA")
 
         find_and_click_check_disabled(driver, (By.XPATH, "//ng-select[@id='operacion']//input[@type='text']"))
-        seleccionar_opcion_ng_select_js(driver, "COBRO DE FACTURA")
+        seleccionar_opcion_ng_select_js(driver, "COBRO DE FACTURA (1002)")
         print("🔵 SELECCION DE OPERACION")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='concepto']"), "test forma cobro contabilidad")

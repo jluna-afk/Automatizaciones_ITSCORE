@@ -42,7 +42,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         print("🔵 SELECCION DE CUENTA")
 
         find_and_click(driver, (By.XPATH, "//ng-select[@id='operacion']//input[@type='text']"))
-        seleccionar_opcion_ng_select_js(driver, "SOLICITUD PAGO PROVEEDORES")
+        seleccionar_opcion_ng_select_js(driver, "SOLICITUD PAGO PROVEEDORES (1003)")
         print("🔵 SELECCION DE OPERACION")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='concepto']"), "test forma pago efect")
@@ -55,7 +55,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         print("🔵 CLICK EN CONTINUAR")
 
         find_and_click(driver, (By.XPATH, "//div[@class='ng-select-container']//input[@type='text']"))
-        seleccionar_opcion_ng_select_js(driver, "EFECTIVO")
+        seleccionar_opcion_ng_select_js(driver, "Efectivo")
         print("🔵 SELECCION FORMA DE PAGO EFECTIVO")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@class='text-right form-control w-100 ng-untouched ng-pristine ng-invalid']"), "500")
@@ -63,6 +63,9 @@ class TestMovimientosCuentaVista(unittest.TestCase):
 
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Aceptar']"))
         print("🔵 CLICK EN ACEPTAR PARA CONFIRMAR EL MOVIMIENTO")
+
+        find_and_click(driver, (By.XPATH, "//button[@class='btn-secondary-its mr-3']"))
+        print("🔵 CLICK EN CANCELAR DESCARGA DEL COMPROBANTE")
 
         validar_mensaje_snackbar(driver, "Movimiento confirmado con éxito!")
 

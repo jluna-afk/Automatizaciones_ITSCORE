@@ -63,6 +63,10 @@ class Test_PlazoFijo_Parametria(unittest.TestCase):
         seleccionar_opcion_ng_select_js(driver, "Mismo día o hábil anterior")
         print("🔵 SELECCION VENCIMIENTOS")
 
+        find_and_click(driver, (By.XPATH, "//ng-select[@formcontrolname='tipoIngresoImporte']//input[@type='text']"))
+        seleccionar_opcion_ng_select_js(driver, "Capital")
+        print("🔵 SELECCION TIPO DE INGRESO")
+
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='cantidadMinimaDias']"), "1")
         print("🔵 INGRESO CANTIDAD MIN DE DIAS")
 
@@ -74,6 +78,12 @@ class Test_PlazoFijo_Parametria(unittest.TestCase):
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='importeMaximo']"), "5000")
         print("🔵 INGRESO IMPORTE MAX")
+
+        find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='plazoDesde']"), "1")
+        print("🔵 INGRESO PLAZO DESDE")
+
+        find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='plazoHasta']"), "30")
+        print("🔵 INGRESO PLAZO HASTA")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='tnaMinima']"), "1")
         print("🔵 INGRESO TNA MIN")

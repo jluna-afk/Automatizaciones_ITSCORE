@@ -42,7 +42,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         print("🔵 SELECCION DE CUENTA")
 
         find_and_click(driver, (By.XPATH, "//ng-select[@id='operacion']//input[@type='text']"))
-        seleccionar_opcion_ng_select_js(driver, "COBRO DE FACTURA")
+        seleccionar_opcion_ng_select_js(driver, "COBRO DE FACTURA (1002)")
         print("🔵 SELECCION DE OPERACION")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='concepto']"), "test forma cobro efect")
@@ -54,8 +54,8 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Continuar']"))
         print("🔵 CLICK EN CONTINUAR")
 
-        find_and_click(driver, (By.XPATH, "//div[@class='ng-select-container']//input[@type='text']"))
-        seleccionar_opcion_ng_select_js(driver, "EFECTIVO")
+        find_and_click(driver, (By.XPATH, "(//div[contains(@class, 'modal')]//ng-select)[1]//input"))
+        find_and_click(driver, (By.XPATH, "//ng-dropdown-panel//div[contains(@class, 'ng-option') and normalize-space()='Efectivo']"))
         print("🔵 SELECCION DE EFECTIVO COMO FORMA DE COBRO")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@class='text-right form-control w-100 ng-untouched ng-pristine ng-invalid']"), "1000")
@@ -105,6 +105,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
 
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Ejecutar']"))
         print("🔵 CLICK BOTON EJECUTAR")
+        
 
         time.sleep(1)
         validar_mensaje_snackbar(driver, "Cierre de caja exitoso")

@@ -1,4 +1,7 @@
 import time
+import os
+import inspect
+from datetime import datetime
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -8,32 +11,33 @@ from selenium.common.exceptions import ElementNotInteractableException
 
 class ElementClickError(Exception):
     """Raised when clicking an element fails after reaching the maximum number of retries."""
-    
+
+
+def _obtener_nombre_test():
+    for frame in inspect.stack():
+        if frame.function.startswith("test_"):
+            return frame.function
+    return f"toast_error_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+
 # ==============================================================================
 # 1. VARIANTES DE ESCRIBIR (find_and_send_keys)
 # ==============================================================================
 
-def find_and_send_keys(driver, by_locator, value, wait_time=50):
-    """
-    Variante mejorada: Espera que el elemento esté listo y maneja micro-retrasos 
-    de la interfaz (como modales cerrándose) mediante reintentos dinámicos.
-    """
+def find_and_send_keys(driver, by_locator, value, wait_time=20):
     end_time = time.time() + wait_time
-    
     while True:
+        verificar_toast_error(driver, f"antes de escribir en {by_locator}")
         try:
-            element = WebDriverWait(driver, 5).until(
+            restante = max(1, end_time - time.time())
+            element = WebDriverWait(driver, min(2, restante)).until(
                 EC.element_to_be_clickable(by_locator)
             )
-            
             element.send_keys(value)
             return element
-            
-        except (ElementNotInteractableException, StaleElementReferenceException):
-            if time.time() > end_time:
-                raise 
-            
-        
+        except (ElementNotInteractableException, StaleElementReferenceException, TimeoutException):
+            if time.time() >= end_time:
+                verificar_toast_error(driver, f"timeout escribiendo en {by_locator}")
+                raise TimeoutException(f"No se pudo escribir en {by_locator} tras {wait_time}s")
             time.sleep(0.3)
 
 
@@ -61,39 +65,27 @@ def find_and_send_keys_with_scroll(driver, by_locator, value, wait_time=50):
     return element
 
 
-def find_and_send_keys_clickable(driver, by_locator, value, wait_time=50):
-    """Variante Clickable: Espera a que el elemento sea explícitamente cliqueable antes de escribir."""
-    element = WebDriverWait(driver, wait_time).until(
-        EC.element_to_be_clickable(by_locator)
-    )
-    element.send_keys(value)
-    return element
-
 
 # ==============================================================================
 # 2. VARIANTES DE CLIC (find_and_click / click_js)
 # ==============================================================================
 
 
-def find_and_click(driver, by_locator, wait_time=50):
-    """
-    Variante mejorada: Espera que el elemento sea cliqueable y maneja
-    micro-bloqueos de animaciones (como la apertura de modales) mediante reintentos.
-    """
+def find_and_click(driver, by_locator, wait_time=20):
     end_time = time.time() + wait_time
-    
     while True:
+        verificar_toast_error(driver, f"antes de clic en {by_locator}")
         try:
-            element = WebDriverWait(driver, 5).until(
+            restante = max(1, end_time - time.time())
+            element = WebDriverWait(driver, min(2, restante)).until(
                 EC.element_to_be_clickable(by_locator)
             )
             element.click()
             return element
-            
-        except (ElementClickInterceptedException, StaleElementReferenceException):
-            if time.time() > end_time:
-                raise
-            
+        except (ElementClickInterceptedException, StaleElementReferenceException, TimeoutException):
+            if time.time() >= end_time:
+                verificar_toast_error(driver, f"timeout en clic {by_locator}")
+                raise TimeoutException(f"No se pudo hacer clic en {by_locator} tras {wait_time}s")
             time.sleep(0.3)
 
 
@@ -151,38 +143,6 @@ def find_and_click_via_js(driver, by_locator, wait_time=20):
     return element
 
 
-def wait_and_click_js(driver, by_locator, wait_time=15):
-    """Variante JS con Scroll Superior: Espera que sea cliqueable, desplaza la pantalla arriba, pausa 0.5s y hace clic por JS."""
-    try:
-        element = WebDriverWait(driver, wait_time).until(
-            EC.element_to_be_clickable(by_locator)
-        )
-        driver.execute_script("arguments[0].scrollIntoView(true);", element)
-        time.sleep(0.5)
-        driver.execute_script("arguments[0].click();", element)
-        return element
-    except TimeoutException:
-        print(f"❌ No se pudo hacer clic con JS en el elemento: {by_locator}")
-        raise
-
-
-def click_con_js(driver, by_locator, wait_time=30):
-    """Variante JS estándar: Espera que sea cliqueable (hasta 30s) y realiza el clic mediante JavaScript."""
-    element = WebDriverWait(driver, wait_time).until(
-        EC.element_to_be_clickable(by_locator)
-    )
-    driver.execute_script("arguments[0].click();", element)
-    return element
-
-
-def find_and_force_click(driver, by_locator, wait_time=20):
-    """Variante Clic Forzado Visibilidad: Espera visibilidad del elemento y fuerza el clic mediante JavaScript."""
-    element = WebDriverWait(driver, wait_time).until(
-        EC.visibility_of_element_located(by_locator)
-    )
-    driver.execute_script("arguments[0].click();", element)
-    return element
-
 
 # ==============================================================================
 # 3. VARIANTES DE CHECKBOX
@@ -220,22 +180,48 @@ def Checkbox_Xpath(driver, xpath, wait_time=10):
 # 4. VARIANTES DE DESPLEGABLES (seleccionar_opcion_ng_select)
 # ==============================================================================
 
-def seleccionar_opcion_ng_select(driver, texto_opcion, wait_time=10):
+def seleccionar_opcion_ng_select(driver, texto_opcion, wait_time=15, locator_select=None):
+    """
+    Espera dinámicamente a que carguen las opciones de un ng-select
+    (aunque demoren por una llamada al backend) y selecciona la buscada.
+    """
+    texto_buscado = texto_opcion.strip().lower()
 
-    end_time = time.time() + wait_time
-    
-    while time.time() < end_time:
-        try:
-            opciones = WebDriverWait(driver, 2).until(
-                EC.visibility_of_all_elements_located((By.CSS_SELECTOR, "div.ng-option"))
-            )
-            for opcion in opciones:
-                if texto_opcion.lower() in opcion.text.lower():
+    if locator_select:
+        find_and_click(driver, locator_select, wait_time=wait_time)
+
+    def _esperar_y_cliquear_opcion(d):
+        # 1. Si todavía está el spinner de carga, seguir esperando
+        if d.find_elements(By.CSS_SELECTOR, "ng-dropdown-panel .ng-spinner-loader"):
+            return False
+
+        # 2. Buscar solo opciones reales (ignora 'Cargando...' o 'Sin resultados')
+        opciones = d.find_elements(
+            By.CSS_SELECTOR,
+            "ng-dropdown-panel div.ng-option:not(.ng-option-disabled)"
+        )
+        if not opciones:
+            return False
+
+        # 3. Verificar si ya apareció la opción buscada y hacer clic
+        for opcion in opciones:
+            try:
+                if opcion.is_displayed() and texto_buscado in opcion.text.strip().lower():
+                    d.execute_script("arguments[0].scrollIntoView({block: 'center'});", opcion)
                     opcion.click()
                     return True
-                    
-        except (ElementClickInterceptedException, StaleElementReferenceException, TimeoutException):
-            time.sleep(0.2)
+            except (StaleElementReferenceException, ElementClickInterceptedException):
+                return False
+
+        return False
+
+    try:
+        WebDriverWait(driver, wait_time, poll_frequency=0.3).until(_esperar_y_cliquear_opcion)
+        return True
+    except TimeoutException:
+        raise AssertionError(
+            f"❌ Timeout ({wait_time}s): No apareció la opción '{texto_opcion}' en el ng-select."
+        )
 
 
 def seleccionar_opcion_ng_select_with_filter(driver, locator_input, texto_opcion, wait_time=10):
@@ -257,19 +243,30 @@ def seleccionar_opcion_ng_select_with_filter(driver, locator_input, texto_opcion
 
 
 def seleccionar_opcion_ng_select_js(driver, texto_opcion, wait_time=15):
-    """NG-Select con Clic JS: Busca las opciones basándose en un tiempo extendido (15s) y ejecuta la selección forzada mediante JavaScript."""
-    try:
-        options_locator = (By.CSS_SELECTOR, "div.ng-option")
-        opciones = WebDriverWait(driver, wait_time).until(
-            EC.presence_of_all_elements_located(options_locator)
+    """Espera a que cargue la opción específica (ignorando 'Sin ítems' o 'Cargando') y hace clic por JS."""
+    texto_buscado = texto_opcion.strip().lower()
+
+    def _buscar_y_cliquear(d):
+        opciones = d.find_elements(
+            By.CSS_SELECTOR,
+            "ng-dropdown-panel div.ng-option:not(.ng-option-disabled)"
         )
         for opcion in opciones:
-            if texto_opcion.lower() in opcion.text.lower():
-                driver.execute_script("arguments[0].click();", opcion)
-                return True
+            try:
+                if texto_buscado in opcion.text.strip().lower():
+                    d.execute_script("arguments[0].click();", opcion)
+                    return True
+            except StaleElementReferenceException:
+                return False
         return False
+
+    try:
+        WebDriverWait(driver, wait_time, poll_frequency=0.3).until(_buscar_y_cliquear)
+        return True
     except TimeoutException:
-        return False
+        raise AssertionError(
+            f"❌ Timeout ({wait_time}s): No apareció la opción '{texto_opcion}' en el selector."
+        )
     
 
 
@@ -343,86 +340,19 @@ def copiar_y_pegar_importe_2(driver, wait_time=10):
 # 6. VARIANTES DE VALIDACIÓN DE TEXTOS EN PANTALLA (validar_mensaje)
 # ==============================================================================
 
-def validar_mensaje(driver, mensaje_esperado, wait_time=30):
-    """Validación estándar genérica."""
-    try:
-        locator = (By.XPATH, f"//*[contains(text(), '{mensaje_esperado}')]")
-        WebDriverWait(driver, wait_time).until(
-            EC.visibility_of_element_located(locator)
-        )
-        print(f"✅ Validación exitosa: Se mostró el mensaje '{mensaje_esperado}'.")
-    except (ElementClickInterceptedException, StaleElementReferenceException, TimeoutException):
-            time.sleep(0.2)
+def validar_mensaje(driver, mensaje_esperado, wait_time=15):
+    locator = (By.XPATH, f"//*[contains(text(), '{mensaje_esperado}')]")
+    end_time = time.time() + wait_time
 
+    while time.time() < end_time:
+        verificar_toast_error(driver, f"esperando '{mensaje_esperado}'")
+        elementos = driver.find_elements(*locator)
+        if any(el.is_displayed() for el in elementos):
+            print(f"✅ Validación exitosa: Se mostró el mensaje '{mensaje_esperado}'.")
+            return True
+        time.sleep(0.3)
 
-def validar_mensaje_sesion(driver, mensaje_exito, wait_time=10):
-    """Validación específica de inicio de sesión exitoso."""
-    try:
-        locator = (By.XPATH, f"//*[contains(text(), '{mensaje_exito}')]")
-        WebDriverWait(driver, wait_time).until(
-            EC.visibility_of_element_located(locator)
-        )
-        print(f"✅ Se inicio sesion correctamente: Se mostró el mensaje '{mensaje_exito}'.")
-    except (ElementClickInterceptedException, StaleElementReferenceException, TimeoutException):
-            time.sleep(0.2)
-
-
-def validar_mensaje_persona_creada(driver, mensaje_exito, wait_time=10):
-    """Validación específica de creación de persona."""
-    try:
-        locator = (By.XPATH, f"//*[contains(text(), '{mensaje_exito}')]")
-        WebDriverWait(driver, wait_time).until(
-            EC.visibility_of_element_located(locator)
-        )
-        print(f"✅ La persona se creo correctamente: Se mostró el mensaje '{mensaje_exito}'.")
-    except (ElementClickInterceptedException, StaleElementReferenceException, TimeoutException):
-            time.sleep(0.2)
-
-
-def validar_mensaje_relacion_creada(driver, mensaje_exito, wait_time=10):
-    """Validación específica de creación de relación."""
-    try:
-        locator = (By.XPATH, f"//*[contains(text(), '{mensaje_exito}')]")
-        WebDriverWait(driver, wait_time).until(
-            EC.visibility_of_element_located(locator)
-        )
-        print(f"✅ La relacion se creo correctamente: Se mostró el mensaje '{mensaje_exito}'.")
-    except (ElementClickInterceptedException, StaleElementReferenceException, TimeoutException):
-            time.sleep(0.2)
-
-
-def validar_mensaje_persona_eliminada(driver, mensaje_exito, wait_time=10):
-    """Validación específica de eliminación de persona."""
-    try:
-        locator = (By.XPATH, f"//*[contains(text(), '{mensaje_exito}')]")
-        WebDriverWait(driver, wait_time).until(
-            EC.visibility_of_element_located(locator)
-        )
-        print(f"✅ La persona se elimino correctamente: Se mostró el mensaje '{mensaje_exito}'.")
-    except (ElementClickInterceptedException, StaleElementReferenceException, TimeoutException):
-            time.sleep(0.2)
-
-
-def validar_y_esperar_desaparicion(driver, mensaje_exito, wait_time_vis=10, wait_time_invis=10):
-    """Controla secuencialmente la aparición de un mensaje y su posterior desaparición absoluta de la interfaz."""
-    try:
-        locator = (By.XPATH, f"//*[contains(text(), '{mensaje_exito}')]")
-        WebDriverWait(driver, wait_time_vis).until(
-            EC.visibility_of_element_located(locator)
-        )
-        print(f"✅ Éxito: Se mostró el mensaje '{mensaje_exito}'.")
-        
-        WebDriverWait(driver, wait_time_invis).until(
-            EC.invisibility_of_element_located(locator)
-        )
-        print(f"🔵 El mensaje '{mensaje_exito}' ha desaparecido, continuando...")
-    except TimeoutException:
-        print(f"❌ Fallo de Timeout con el mensaje '{mensaje_exito}':")
-        print(f"   - O no apareció en {wait_time_vis}s, o no desapareció en {wait_time_invis}s.")
-        raise 
-    except Exception as e:
-        print(f"❌ Ocurrió un error en la validación del mensaje: {e}")
-        raise 
+    raise AssertionError(f"❌ Timeout ({wait_time}s): Nunca apareció el mensaje '{mensaje_esperado}'.")
 
 
 # ==============================================================================
@@ -637,56 +567,53 @@ def validar_mensaje_snackbar_async_guardar_boton(driver, xpath_boton, mensaje_ex
         raise AssertionError("Fallo en la prueba: No se detectó ningún mensaje de confirmación o error (Timeout)")
 
 
-def validar_snackbar_y_esperar_desaparicion(driver, xpath_boton=None, mensaje_exito=None, wait_time_vis=10, wait_time_invis=10):
-    """Snackbar Avanzado con Invisibilidad: Captura asíncronamente por JS el snackbar y luego fuerza por Selenium a esperar que desaparezca por completo antes de continuar con la prueba."""
-    script = """
-    var callback = arguments[arguments.length - 1];
-    var botonXpath = arguments[0];
-
-    if (botonXpath) {
-        var boton = document.evaluate(botonXpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-        if (boton) boton.click();
-    }
-
-    var observer = new MutationObserver(function(mutations, obs) {
-        var regions = document.querySelectorAll("div[id^='mat-snack-bar-container-live']");
-        regions.forEach(function(region) {
-            var text = region.innerText.trim();
-            if (text.length > 0) {
-                obs.disconnect();
-                callback(text);
-            }
-        });
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true });
-    setTimeout(function() { observer.disconnect(); callback(null); }, arguments[1]);
+def verificar_toast_error(driver, contexto=""):
     """
-    texto = driver.execute_async_script(script, xpath_boton, wait_time_vis * 1000)
+    Detecta si hay un toast/snackbar de error (texto rojo o clase de error) visible.
+    Si aparece, guarda una captura al instante y falla el test.
+    """
+    script = """
+    const selectores = [
+        "simple-snack-bar",
+        ".mat-mdc-snack-bar-label",
+        "div[id^='mat-snack-bar-container-live']"
+    ];
+    for (const sel of selectores) {
+        for (const el of document.querySelectorAll(sel)) {
+            const rect = el.getBoundingClientRect();
+            const texto = (el.innerText || "").trim();
+            if (rect.width === 0 || rect.height === 0 || !texto) continue;
 
-    if not texto:
-        driver.save_screenshot("error_snackbar.png")
-        print("❌ No se detectó ningún mensaje de snackbar")
-        raise AssertionError("No se detectó ningún mensaje de snackbar")
+            const nodos = [el, ...el.querySelectorAll("*")];
+            const esRojo = nodos.some(nodo => {
+                const match = (window.getComputedStyle(nodo).color || "").match(/\\d+/g);
+                if (!match || match.length < 3) return false;
+                const [r, g, b] = match.map(Number);
+                return r > 150 && g < 110 && b < 110;
+            });
 
-    if mensaje_exito:
-        if mensaje_exito.lower() in texto.lower() or "éxito" in texto.lower():
-            print(f"✅ Mensaje de Éxito confirmado: {texto}")
-        else:
-            print(f"❌ Error detectado en snackbar: {texto}")
-            raise AssertionError(f"Error detectado en snackbar: {texto}")
-    else:
-        print(f"✅ Snackbar recibido: {texto}")
+            const contenedor = el.closest(".mat-mdc-snack-bar-container, .mat-snack-bar-container") || el;
+            const clases = (contenedor.className || "").toLowerCase();
+            const tieneClaseError = clases.includes("error") || clases.includes("danger") || clases.includes("warn");
 
-    try:
-        WebDriverWait(driver, wait_time_invis).until(
-            EC.invisibility_of_element_located(
-                (By.CSS_SELECTOR, "div[id^='mat-snack-bar-container-live']")
-            )
-        )
-    except TimeoutException:
-        print("❌ El snackbar no desapareció dentro del tiempo esperado")
-        raise
+            if (esRojo || tieneClaseError) {
+                return texto;
+            }
+        }
+    }
+    return null;
+    """
+    texto_error = driver.execute_script(script)
+    if texto_error:
+        carpeta = "screenshots_errores"
+        os.makedirs(carpeta, exist_ok=True)
+        nombre_test = _obtener_nombre_test()
+        ruta = os.path.join(carpeta, f"{nombre_test}_toast.png")
+
+        driver.save_screenshot(ruta)
+        print(f"\n❌ TOAST DE ERROR DETECTADO ({contexto}): {texto_error}")
+        print(f"📸 Captura guardada en -> {ruta}")
+        raise AssertionError(f"Toast de error en pantalla: '{texto_error}' (Captura: {ruta})")    
 
 
 # ==============================================================================

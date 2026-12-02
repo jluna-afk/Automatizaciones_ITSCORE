@@ -21,7 +21,7 @@ class TestContabilidadMovimiento(unittest.TestCase):
         self.driver.maximize_window()
         self.driver.get("http://qa.itscore.its.com.ar:3080/#/login")
 
-    def testcontabilidad_forma_pago_contabilidad(self):
+    def testcontabilidad_forma_pago_transferencia(self):
         driver = self.driver
 
         find_and_send_keys_with_clear(driver, (By.XPATH, "//input[@placeholder='Usuario']"), "joaquinluna")
@@ -59,25 +59,19 @@ class TestContabilidadMovimiento(unittest.TestCase):
         print("🔵 INGRESO IMPORTE")
 
         find_and_click(driver, (By.XPATH, "//div[@class='ng-select-container']//input[@type='text']"))
-        seleccionar_opcion_ng_select(driver, "CONTABILIDAD")
-        print("🔵 SELECCION FORMA DE PAGO CONTABILIDAD")
+        seleccionar_opcion_ng_select(driver, "TRANSFERENCIA")
+        print("🔵 SELECCION FORMA DE PAGO TRANSFERENCIA")
+
+        find_and_click(driver, (By.XPATH, "//ng-select[@id='cuentaOrigen']//input[@type='text']"))
+        seleccionar_opcion_ng_select(driver, "5 - 431 - BANCO COINAG S.A. - 425019137")
+        print("🔵 SELECCION CUENTA ORIGEN")
+
+        find_and_click(driver, (By.XPATH, "//ng-select[@id='cuentaDestino']"))
+        seleccionar_opcion_ng_select(driver, "0000124900000000010445")
+        print("🔵 SELECCION CUENTA DESTINO")
 
         find_and_send_keys_with_clear(driver, (By.XPATH, "//input[@class='text-right form-control w-100 ng-untouched ng-pristine ng-invalid']"), "1000")
         print("🔵 INGRESO IMPORTE")
-
-        find_and_click(driver, (By.XPATH, "//button[normalize-space()='Aceptar']"))
-        print("🔵 CLICK BOTON ACEPTAR")
-
-        validar_mensaje_snackbar(driver, "Movimiento ejecutado correctamente")
-
-        find_and_click(driver, (By.XPATH, "//i[@class='fas fa-clipboard-check']"))
-        print("🔵 CLICK EN EL ICONO SECCION PENDIENTES")
-
-        find_and_click(driver, (By.XPATH, "(//td[@class='ng-star-inserted'][normalize-space()='CONF PAGO DE SUELDOS Y CARGAS SOCIALES'])[1]"))  
-        print("🔵 SELECCION OPERACION A CONFIRMAR")
-
-        find_and_click(driver, (By.XPATH, "//button[normalize-space()='Continuar']"))
-        print("🔵 CLICK BOTON CONTINUAR")
 
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Aceptar']"))
         print("🔵 CLICK BOTON ACEPTAR")

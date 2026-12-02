@@ -41,7 +41,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         print("🔵 SELECCION DE CUENTA")
 
         find_and_click(driver, (By.XPATH, "//ng-select[@id='operacion']//input[@type='text']"))
-        seleccionar_opcion_ng_select_js(driver, "COBRO DE FACTURA")
+        seleccionar_opcion_ng_select_js(driver, "COBRO DE FACTURA (1002)")
         print("🔵 SELECCION DE OPERACION")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@formcontrolname='concepto']"), "test forma cobro transf")
@@ -61,10 +61,10 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         print("🔵 CLICK EN LUPITA DE OPERACIONES A IMPUTAR")
 
         find_and_click(driver, (By.ID, "cuenta"))
-        seleccionar_opcion_ng_select_js(driver, "TELEPAGOS")
+        seleccionar_opcion_ng_select_js(driver, "13 - 45 - TELEPAGOS")
         print("🔵 SELECCION DE CUENTA A IMPUTAR")
 
-        find_and_send_keys(driver, (By.XPATH, "//app-custom-date[@class='ng-untouched ng-pristine ng-valid']//input[@type='text']"), "08052025")
+        find_and_send_keys(driver, (By.XPATH, "//app-custom-date[@class='ng-untouched ng-pristine ng-valid']//input[@type='text']"), "04122028")
         print("🔵 INGRESO DE FECHA")
 
         find_and_click(driver, (By.XPATH, "//app-operaciones-imputar//ng-select[@id='operacion']"))
@@ -74,7 +74,7 @@ class TestMovimientosCuentaVista(unittest.TestCase):
         find_and_click(driver, (By.XPATH, "//button[normalize-space()='Buscar']"))
         print("🔵 CLICK EN BUSCAR")
 
-        find_and_click(driver, (By.XPATH, "//td[normalize-space()='08/05/2025']"))
+        find_and_click(driver, (By.XPATH, "//td[normalize-space()='04/12/2028']"))
         print("🔵 SELECCION DE MOVIMIENTO A IMPUTAR")
 
         find_and_send_keys(driver, (By.XPATH, "//input[@class='text-right form-control w-100 ng-untouched ng-pristine ng-invalid']"), "1000")
